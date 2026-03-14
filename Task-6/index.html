@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>To-Do List Web App</title>
+<style>
+
+body{
+    font-family: Arial;
+    margin:0;
+    background:linear-gradient(to right,#0f2027,#203a43,#2c5364);
+    color:white;
+}
+
+h1{
+    text-align:center;
+    padding:20px;
+}
+
+.container{
+    display:flex;
+    gap:40px;
+    padding:40px;
+}
+
+.form-box{
+    background:white;
+    color:black;
+    padding:20px;
+    border-radius:8px;
+    width:300px;
+}
+
+input, textarea{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    background:#28a745;
+    border:none;
+    color:white;
+    font-size:16px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.task-section{
+    flex:1;
+}
+
+.task{
+    background:white;
+    color:black;
+    padding:15px;
+    border-radius:6px;
+    margin-bottom:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.task-info{
+    max-width:70%;
+}
+
+.task-title{
+    font-weight:bold;
+}
+
+.task-time{
+    font-size:12px;
+    color:gray;
+}
+
+.actions button{
+    width:auto;
+    padding:6px 10px;
+    margin-left:5px;
+    font-size:12px;
+}
+
+.complete{
+    background:#007bff;
+}
+
+.delete{
+    background:#dc3545;
+}
+
+.edit{
+    background:#ffc107;
+    color:black;
+}
+
+.section-title{
+    margin-top:10px;
+    margin-bottom:10px;
+    font-size:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>To-Do List Web App</h1>
+
+<div class="container">
+
+<div class="form-box">
+<h3>Add Task</h3>
+
+<input type="text" id="title" placeholder="Title" required>
+<textarea id="description" rows="6" placeholder="Description"></textarea>
+
+<button onclick="addTask()">Save</button>
+
+</div>
+
+
+<div class="task-section">
+
+<div class="section-title">Pending Tasks</div>
+<div id="pending"></div>
+
+<div class="section-title">Completed Tasks</div>
+<div id="completed"></div>
+
+</div>
+
+</div>
+
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks(){
+    localStorage.setItem("tasks",JSON.stringify(tasks));
+}
+
+function addTask(){
+
+let title = document.getElementById("title").value;
+let desc = document.getElementById("description").value;
+
+if(title===""){
+alert("Please enter task title");
+return;
+}
+
+let task={
+id:Date.now(),
+title:title,
+desc:desc,
+completed:false,
+time:new Date().toLocaleString()
+};
+
+tasks.push(task);
+
+saveTasks();
+displayTasks();
+
+document.getElementById("title").value="";
+document.getElementById("description").value="";
+}
+
+function displayTasks(){
+
+let pending=document.getElementById("pending");
+let completed=document.getElementById("completed");
+
+pending.innerHTML="";
+completed.innerHTML="";
+
+tasks.forEach(task=>{
+
+let div=document.createElement("div");
+div.className="task";
+
+div.innerHTML=`
+
+<div class="task-info">
+<div class="task-title">${task.title}</div>
+<div>${task.desc}</div>
+<div class="task-time">Added: ${task.time}</div>
+</div>
+
+<div class="actions">
+<button class="edit" onclick="editTask(${task.id})">Edit</button>
+<button class="complete" onclick="toggleComplete(${task.id})">Done</button>
+<button class="delete" onclick="deleteTask(${task.id})">X</button>
+</div>
+
+`;
+
+if(task.completed){
+completed.appendChild(div);
+}else{
+pending.appendChild(div);
+}
+
+});
+
+}
+
+function toggleComplete(id){
+
+tasks=tasks.map(task=>{
+if(task.id===id){
+task.completed=!task.completed;
+}
+return task;
+});
+
+saveTasks();
+displayTasks();
+}
+
+function deleteTask(id){
+
+tasks=tasks.filter(task=>task.id!==id);
+
+saveTasks();
+displayTasks();
+}
+
+function editTask(id){
+
+let task=tasks.find(t=>t.id===id);
+
+let newTitle=prompt("Edit Title",task.title);
+let newDesc=prompt("Edit Description",task.desc);
+
+if(newTitle!==null){
+task.title=newTitle;
+task.desc=newDesc;
+}
+
+saveTasks();
+displayTasks();
+
+}
+
+displayTasks();
+
+</script>
+
+</body>
+</html>
